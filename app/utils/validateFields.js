@@ -1,0 +1,31 @@
+export const LIMITS = {
+  title: 150,
+  description: 50000,
+  seoTitle: 70,
+  seoDescription: 160,
+};
+
+// mode "draft" = loose rules, mode "publish" = strict rules (we use it later)
+export function checkFields(fields, mode = "draft") {
+  const errors = {};
+  const title = fields.title.trim();
+  const description = fields.description.trim();
+  const seoTitle = fields.seoTitle.trim();
+  const seoDescription = fields.seoDescription.trim();
+
+  if (title.length > LIMITS.title)
+    errors.title = `Product Title cannot exceed ${LIMITS.title} characters`;
+  if (description.length > LIMITS.description)
+    errors.description = `Description cannot exceed ${LIMITS.description} characters`;
+  if (seoTitle.length > LIMITS.seoTitle)
+    errors.seoTitle = `SEO Title cannot exceed ${LIMITS.seoTitle} characters`;
+  if (seoDescription.length > LIMITS.seoDescription)
+    errors.seoDescription = `SEO Description cannot exceed ${LIMITS.seoDescription} characters`;
+
+  if (mode === "publish") {
+    if (!title) errors.title = "Product Title is required";
+    if (!description) errors.description = "Product Description is required";
+  }
+
+  return errors;
+}
