@@ -12,7 +12,7 @@ The worker serializes updates within each region using PostgreSQL transaction lo
 
 ## Setup
 
-Use Node.js 22.12 or newer on the Node 22 release line, PostgreSQL, Shopify CLI and Shopify development stores. Set the following environment variables for both the web and worker processes.
+Use Node.js 22.15 or later on the Node 22 release line, or Node.js 24 LTS. The complete development toolchain requires at least 22.15. You also need PostgreSQL, Shopify CLI and Shopify development stores. Set the following environment variables for both the web and worker processes.
 
 | Variables | Values |
 | --- | --- |
@@ -40,4 +40,8 @@ Use Node.js 22.12 or newer on the Node 22 release line, PostgreSQL, Shopify CLI 
 
 `npm test` runs unit tests. Set `TEST_DATABASE_URL` to a disposable PostgreSQL database and run `npm run test:db`. The suite creates and removes a unique schema, applies all migrations and exercises region creation, duplicate jobs, concurrent workers, superseded versions, retries and draft cleanup with simulated Shopify responses.
 
-Run `npm run typecheck`, `npm run lint`, `npm run build` and `npm audit --omit=dev` for the remaining checks. GitHub Actions runs them with PostgreSQL. A live two-store publish is the final deployment acceptance check.
+Run `npm run graphql-codegen` to verify the app's operations against its pinned Shopify Admin API schema. Then run `npm run typecheck`, `npm run lint`, `npm run build` and `npm audit --include=dev --audit-level=low`. GitHub Actions runs these checks with PostgreSQL on Node 22.15 and 24. A live two-store publish is the final deployment acceptance check.
+
+Register new application routes in `app/routes.js`. The explicit route list preserves the original paths and route IDs without depending on the legacy file-route matcher.
+
+The development dependency overrides in `package.json` select patched releases of GraphQL Tools utilities, lodash for the code generator, and minimatch for GraphQL configuration. When updating their parent packages, check whether the overrides can be removed and rerun code generation, the build and the full audit.
